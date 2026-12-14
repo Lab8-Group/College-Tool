@@ -1,6 +1,8 @@
+from datetime import datetime, timezone
 from secure import Hashing
 from secure import Verifier
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import func
 from sqlalchemy.ext.associationproxy import association_proxy
 db = SQLAlchemy()
 
@@ -64,6 +66,12 @@ class Enrollment(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey("student.id"), primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey("course.id"), primary_key=True)
     grade = db.Column(db.Float, nullable=False, default=100.0)
+    enrolled_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
 
     student = db.relationship("Student", back_populates="enrollments")
     course = db.relationship("Course", back_populates="enrollments")

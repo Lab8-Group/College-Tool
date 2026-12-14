@@ -25,3 +25,14 @@ to view the teacher dashboard. Stop the server with Ctrl+C.
 
 The environment values above are for local development only. Do not use them
 in production.
+
+## Existing database migration
+
+The app now tracks each enrollment's time so a course capacity reduction can
+keep earlier enrollments and remove the newest ones. Before running this code
+against an existing PostgreSQL database, back up the database and run
+[`migrations/20261214_add_enrollment_order.sql`](./migrations/20261214_add_enrollment_order.sql)
+once in that database's SQL editor. Existing rows do not have historical
+enrollment times, so the migration assigns them a deterministic order by
+student ID within each course. New enrollments are timestamped automatically.
+Do not run this migration more than once.

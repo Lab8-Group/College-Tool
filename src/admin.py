@@ -39,6 +39,22 @@ class UserView(SecureView):
         if form.password.data:
             model.set_password(form.password.data)
 
+class CourseView(SecureView):
+    form_excluded_columns = ("enrollments",)
+
+    def on_model_change(self, form, model, is_created):
+        excess_count = len(model.enrollments) - model.max
+        if excess_count <= 0:
+            return
+
+        newest_enrollments = sorted(
+            model.enrollments,
+            key=lambda enrollment: (enrollment.enrolled_at, enrollment.student_id),
+            reverse=True,
+        )[:excess_count]
+        for enrollment in newest_enrollments:
+            model.enrollments.remove(enrollment)
+
 
 def init_admin(app):
     theme = Bootstrap4Theme(base_template="admin/portal_base.html")
@@ -46,5 +62,5 @@ def init_admin(app):
     admin_panel.add_view(UserView(Student, db.session, endpoint="students"))
     admin_panel.add_view(UserView(Teacher, db.session, endpoint="teachers"))
     admin_panel.add_view(UserView(Admin, db.session, endpoint="admin_users"))
-    admin_panel.add_view(SecureView(Course, db.session, endpoint="courses"))
+    admin_panel.add_view(CourseView(Course, db.session, endpoint="courses"))
     admin_panel.add_view(SecureView(Enrollment, db.session, name="Enrollments", endpoint="enrollments"))
